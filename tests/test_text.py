@@ -1,8 +1,12 @@
-from text import call_time, case_time, parse_search_date, titlize
+from text import call_time, case_time, parse_search_date, set_title_words, titlize
 
 
-def test_titlize_keeps_exceptions():
+def test_titlize_keeps_title_words():
+    set_title_words({"UCF": "UCF", "MCCULLOCH": "McCulloch"})
     assert titlize("THEFT AT UCF ARENA") == "Theft At UCF Arena"
+    assert titlize("1200 McCulloch Rd") == "1200 McCulloch Rd"
+    set_title_words({})
+    assert titlize("THEFT AT UCF ARENA") == "Theft At Ucf Arena"
     assert titlize(None) == ""
 
 

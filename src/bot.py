@@ -14,6 +14,7 @@ from discord.ext import tasks
 
 import maps
 import posts
+import text
 from config import Settings
 from db import Reader
 from text import parse_search_date
@@ -46,15 +47,29 @@ class CrimeBot(discord.Client):
         tz = settings.timezone
         self.daily_post = tasks.loop(time=settings.daily_post)(self.post_yesterday)
         self.hourly_post = tasks.loop(time=[time(h, settings.hourly_minute, tzinfo=tz) for h in range(24)])(self.post_last_hour)
+        self.title_words_refresh = tasks.loop(minutes=10)(self.load_title_words)
         _register_commands(self)
 
     async def setup_hook(self) -> None:
         if not self.settings.carto_api_key:
             logger.warning("No CARTO_API_KEY; map tiles will be watermarked")
+        await self.load_title_words()
         synced = await self.tree.sync()
         logger.info("Synced %d slash commands", len(synced))
         self.daily_post.start()
         self.hourly_post.start()
+        self.title_words_refresh.start()
+
+    async def load_title_words(self) -> None:
+        """Reload the title-casing exceptions, so edits to title_words apply without a restart."""
+        try:
+            words = await self.db.title_words()
+        except Exception:
+            logger.warning("Could not load title_words; keeping the previous list", exc_info=True)
+            return
+        if words != text.current_title_words():
+            text.set_title_words(words)
+            logger.info("Loaded %d title words", len(words))
 
     async def on_ready(self) -> None:  # also runs after every reconnect
         logger.info("Logged in as %s, in %d servers", self.user, len(self.guilds))

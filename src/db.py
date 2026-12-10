@@ -62,3 +62,7 @@ class Reader:
         """UCF place names and the address each matches, for /locations (the geocoder's places table)."""
         return await self._fetch("SELECT name, pattern FROM places WHERE name IS NOT NULL "
                                  "AND (applies_to IS NULL OR applies_to = 'ucf') ORDER BY name, pattern")
+
+    async def title_words(self) -> dict[str, str]:
+        """Words title casing must not change (ucfcrimes_db's title_words table)."""
+        return {row["word"]: row["written"] for row in await self._fetch("SELECT word, written FROM title_words")}
