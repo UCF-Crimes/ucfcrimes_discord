@@ -1,4 +1,4 @@
-"""Title casing, emojis and dates for posts."""
+"""Title casing and dates for posts."""
 
 from __future__ import annotations
 
@@ -20,14 +20,6 @@ def titlize(text: str | None) -> str:
     """Title Case, keeping words listed in title_exceptions.json as written there (UCF, LLC, ...)."""
     exceptions = _json("title_exceptions.json")
     return " ".join(exceptions.get(word, word.title()) for word in (text or "").split())
-
-
-def emojis_for(title: str) -> str:
-    found = []
-    for pattern, emojis in _json("emojis.json").items():
-        if re.search(pattern, title, re.IGNORECASE):
-            found.extend(e for e in emojis if e not in found)
-    return "".join(found)
 
 
 def case_time(value: str | None) -> str:

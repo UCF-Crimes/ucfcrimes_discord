@@ -12,7 +12,8 @@ from config import Database
 # Records with their coordinates and the text to show for their location, from the geocoder's
 # views (central-florida-geocoder). The views own every fallback rule, so none are repeated here.
 _UCF_CASES = """
-    SELECT case_id, title, disposition, campus, address, report_dt, start_dt, end_dt, lat, lng, place
+    SELECT case_id, title, emojis_for(title) AS emojis, disposition, campus, address,
+           report_dt, start_dt, end_dt, lat, lng, place
     FROM ucf_crimes_geo
 """
 

@@ -1,13 +1,9 @@
-from text import call_time, case_time, emojis_for, parse_search_date, titlize
+from text import call_time, case_time, parse_search_date, titlize
 
 
 def test_titlize_keeps_exceptions():
     assert titlize("THEFT AT UCF ARENA") == "Theft At UCF Arena"
     assert titlize(None) == ""
-
-
-def test_emojis_no_duplicates():
-    assert emojis_for("GRAND THEFT AUTO - AUTO PARTS") == "🚗💎"  # in emojis.json order, each once
 
 
 def test_times():

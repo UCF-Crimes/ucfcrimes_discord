@@ -56,3 +56,8 @@ def test_previous_hour():
     from datetime import datetime
     assert previous_hour(datetime(2026, 12, 10, 0, 0)) == ("12/09/2026 23", "11 p.m., Wed Dec 9")
     assert previous_hour(datetime(2026, 1, 5, 10, 0)) == ("1/05/2026 09", "9 a.m., Mon Jan 5")
+
+
+def test_case_title_ends_with_its_emojis():
+    assert posts.case_embed({**CASE, "emojis": "💵"}).title == "Petit Theft 💵"
+    assert posts.case_embed({**CASE, "emojis": ""}).title == "Petit Theft"

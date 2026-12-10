@@ -7,7 +7,7 @@ from typing import Iterable
 
 import discord
 
-from text import call_time, case_time, emojis_for, titlize
+from text import call_time, case_time, titlize
 
 # Discord's limits: 25 fields and 6000 characters per embed, 256 per field name, 1024 per value.
 MAX_FIELDS = 25
@@ -43,7 +43,7 @@ def case_embed(case: dict) -> discord.Embed:
         f"**Occurred:** {case_time(case.get('start_dt'))} – {case_time(case.get('end_dt'))}",
         f"**Status:** {(case.get('disposition') or 'unknown').title()}",
     ])
-    embed = discord.Embed(title=_clip(title + " " + emojis_for(title), 256), description=description,
+    embed = discord.Embed(title=_clip(f"{title} {case.get('emojis') or ''}".rstrip(), 256), description=description,
                           color=discord.Color.red())
     if case.get("lat") is None:
         embed.set_footer(text="Location not mapped")
