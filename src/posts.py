@@ -24,9 +24,14 @@ def _clip(text: str, limit: int) -> str:
 
 
 def case_location(case: dict) -> str:
-    where = case.get("place") or case.get("display") or titlize(case.get("address")) or "Unknown location"
+    # Names from the places table are already cased; a raw address from the crime log isn't.
+    where = _location_text(case.get("place"))
     campus = titlize(case.get("campus"))
     return f"{where}, {campus}" if campus else where
+
+
+def _location_text(text: str | None) -> str:
+    return (titlize(text) if text and text.isupper() else text) or "Unknown location"
 
 
 def case_embed(case: dict) -> discord.Embed:
@@ -81,7 +86,7 @@ def hourly_embeds(source: str, hour_label: str, calls: list[dict]) -> list[disco
     name, color = SOURCE_TITLES[source]
     mapped = sum(call.get("lat") is not None for call in calls)
     fields = ((titlize(call.get("description")),
-               f"{call_time(call.get('time'))} · {call.get('display') or titlize(call.get('location'))}")
+               f"{call_time(call.get('time'))} · {_location_text(call.get('place'))}")
               for call in calls)
     footer = f"{len(calls)} call{'s' if len(calls) != 1 else ''}, {mapped} on the map" if calls else None
     return paged_fields(f"{name}, {hour_label}", color, fields, empty="No calls this hour.", footer=footer)
@@ -92,9 +97,9 @@ def title_count_embeds(rows: list[dict]) -> list[discord.Embed]:
                         ((titlize(r["title"]), f"{r['total']} report{'s' if r['total'] != 1 else ''}") for r in rows))
 
 
-def location_embeds(locations: dict[str, str]) -> list[discord.Embed]:
+def location_embeds(places: list[dict]) -> list[discord.Embed]:
     return paged_fields("Known locations", discord.Color.blue(),
-                        ((place, titlize(address)) for address, place in locations.items()))
+                        ((p["name"], titlize(p["pattern"])) for p in places))
 
 
 def help_embed() -> discord.Embed:

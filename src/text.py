@@ -30,11 +30,6 @@ def emojis_for(title: str) -> str:
     return "".join(found)
 
 
-def known_locations() -> dict[str, str]:
-    """Address -> place name, for /locations and searching."""
-    return _json("locations.json")
-
-
 def case_time(value: str | None) -> str:
     """'2026-12-09T22:15:00Z' -> '12/09/26 10:15 PM'. The crime log's times are local despite the Z."""
     try:
