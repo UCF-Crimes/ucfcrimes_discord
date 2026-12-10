@@ -4,7 +4,7 @@ import posts
 from bot import previous_hour
 
 CASE = {"case_id": "2026-1234", "title": "PETIT THEFT", "disposition": "INACTIVE", "campus": "MAIN CAMPUS",
-        "address": "12491 UNIVERSITY BLVD", "place": "Garage A", "display": "12491 University Blvd",
+        "address": "12491 UNIVERSITY BLVD", "place": "Garage A",
         "report_dt": "2026-12-09T13:05:00Z", "start_dt": "2026-12-09T08:00:00Z", "end_dt": "2026-12-09T12:00:00Z",
         "lat": 28.6, "lng": -81.2}
 
@@ -18,7 +18,7 @@ def test_case_embed():
 
 
 def test_case_without_place_or_coordinates():
-    embed = posts.case_embed({**CASE, "place": None, "lat": None, "lng": None})
+    embed = posts.case_embed({**CASE, "place": "12491 UNIVERSITY BLVD", "lat": None, "lng": None})
     assert "**Where:** 12491 University Blvd, Main Campus" in embed.description
     assert embed.footer.text == "Location not mapped"
 
@@ -31,7 +31,7 @@ def test_day_heading():
 
 def test_hourly_pages_and_footer():
     calls = [{"description": "SUSPICIOUS PERSON", "time": f"12/10/2026 09:{i % 60:02d}", "location": "X",
-              "display": "5500 block of Estabrook Woods Dr", "lat": 28.5 if i % 2 else None} for i in range(60)]
+              "place": "5500 block of Estabrook Woods Dr", "lat": 28.5 if i % 2 else None} for i in range(60)]
     embeds = posts.hourly_embeds("orlando", "9 a.m., Thu Dec 10", calls)
     assert [len(e.fields) for e in embeds] == [25, 25, 10]
     assert embeds[0].title == "Orlando PD calls, 9 a.m., Thu Dec 10 (1/3)"
@@ -56,3 +56,8 @@ def test_previous_hour():
     from datetime import datetime
     assert previous_hour(datetime(2026, 12, 10, 0, 0)) == ("12/09/2026 23", "11 p.m., Wed Dec 9")
     assert previous_hour(datetime(2026, 1, 5, 10, 0)) == ("1/05/2026 09", "9 a.m., Mon Jan 5")
+
+
+def test_case_title_ends_with_its_emojis():
+    assert posts.case_embed({**CASE, "emojis": "💵"}).title == "Petit Theft 💵"
+    assert posts.case_embed({**CASE, "emojis": ""}).title == "Petit Theft"

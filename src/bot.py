@@ -16,7 +16,7 @@ import maps
 import posts
 from config import Settings
 from db import Reader
-from text import known_locations, parse_search_date
+from text import parse_search_date
 
 logger = logging.getLogger("bot")
 
@@ -187,7 +187,7 @@ def _register_commands(bot: CrimeBot) -> None:
     @tree.command(description="Known places and their addresses.")
     @in_crime_channel()
     async def locations(interaction: discord.Interaction):
-        embeds = posts.location_embeds(known_locations())
+        embeds = posts.location_embeds(await bot.db.named_places())
         await interaction.response.send_message(embed=embeds[0])
         for embed in embeds[1:]:
             await interaction.followup.send(embed=embed)
