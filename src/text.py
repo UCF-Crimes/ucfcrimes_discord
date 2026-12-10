@@ -2,24 +2,26 @@
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import datetime
-from functools import lru_cache
-from pathlib import Path
 
-DATA = Path(__file__).parent / "data"
+# Words title casing must not change (UCFPD, McCulloch), from the database's title_words table.
+# The bot loads them at startup and refreshes them; see set_title_words.
+_title_words: dict[str, str] = {}
 
 
-@lru_cache(maxsize=None)
-def _json(name: str) -> dict:
-    return json.loads((DATA / name).read_text(encoding="utf-8"))
+def set_title_words(words: dict[str, str]) -> None:
+    global _title_words
+    _title_words = dict(words)
+
+
+def current_title_words() -> dict[str, str]:
+    return dict(_title_words)
 
 
 def titlize(text: str | None) -> str:
-    """Title Case, keeping words listed in title_exceptions.json as written there (UCF, LLC, ...)."""
-    exceptions = _json("title_exceptions.json")
-    return " ".join(exceptions.get(word, word.title()) for word in (text or "").split())
+    """Title Case, keeping words from title_words as written there (UCF, UCFPD, ...)."""
+    return " ".join(_title_words.get(word.upper(), word.title()) for word in (text or "").split())
 
 
 def case_time(value: str | None) -> str:
