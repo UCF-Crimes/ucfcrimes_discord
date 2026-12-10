@@ -1,0 +1,68 @@
+# ucfcrimes_discord
+
+The UCF Crimes Discord bot. It posts UCF Police crime reports and hourly Orlando PD / Orange County
+Sheriff's Office call heatmaps, and answers slash commands. It only reads the database: the crime log
+loader, regional importer and geocoder fill it.
+
+Formerly part of the [UCF-Crimes](https://github.com/UCF-Crimes/UCF-Crimes) monolith, whose history
+covers this code from 2023 on.
+
+## What it posts
+
+| When | Where | What |
+|---|---|---|
+| Daily, `UCF_HOUR:UCF_MINUTE` | crime channel | yesterday's UCF reports, each with a map, then a map of them all |
+| Hourly, at `ORLANDO_MINUTE` | Orlando PD channel | the past hour's Orlando PD calls and a heatmap |
+| Hourly, at `ORLANDO_MINUTE` | OCSO channel | the past hour's OCSO calls and a heatmap |
+
+Times are in `TIMEZONE` (default `America/New_York`).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/crimes search` | reports for a date (`12/9/26`), crime type, status, address or place; `all` lists crime types. Crime channel only |
+| `/heatmap campus` | heatmap of every report on the Main, Downtown or Rosen campus |
+| `/locations` | known places and their addresses. Crime channel only |
+| `/help`, `/ping` | |
+| `/servers` | servers the bot is in; administrators only |
+
+## Where the data comes from
+
+| Table | Written by | Used for |
+|---|---|---|
+| `crimes` | the crime log loader | UCF reports |
+| `orlando_crimes`, `orange_crimes` | the regional importer | hourly calls |
+| `ucf_locations`, `orlando_locations`, `orange_locations` | [central-florida-geocoder](https://github.com/UCF-Crimes/central-florida-geocoder) | coordinates and location names |
+
+The bot never geocodes. Each report or call is joined to its location row by its raw address. Until
+the geocoder places every campus lot and building, UCF cases it couldn't place use the coordinates and
+place name still stored on `crimes`.
+
+## Running it
+
+```sh
+cp config.example.ini config.ini     # Discord token, channel ids, database, CARTO key
+uv sync
+uv run src                           # or: uv run src --config /path/to/config.ini
+uv run pytest
+```
+
+The database account only needs `SELECT` on the six tables above. Logs go to stderr, at journal
+priorities when run under systemd; `LOG_LEVEL=DEBUG` for more.
+
+Map tiles are CARTO Voyager. Without `CARTO_API_KEY` they're stamped "API KEY REQUIRED".
+
+## Layout
+
+```
+src/__main__.py   start-up
+src/bot.py        commands and scheduled posts
+src/db.py         the read-only queries
+src/posts.py      embeds (no I/O)
+src/maps.py       map images, rendered in memory
+src/heatmap.py    heat layer for py-staticmaps (shared with the monolith; keep identical)
+src/text.py       title casing, emojis, dates
+src/logging_setup.py  shared across UCF Crimes repos; keep identical
+src/data/         emojis, title exceptions, known locations
+```
